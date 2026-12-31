@@ -1,1 +1,108 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Enterprise Multi-Agent Support</title><link rel="stylesheet" href="/static/style.css"></head><body><div class="shell"><header><div><h1>Enterprise Multi-Agent Support</h1><p>LangGraph · Bedrock · Pinecone · Human approval</p></div><span class="tag">Customer support console</span></header><main><section class="panel"><h2>Customer chat</h2><div id="chat" class="chat"><div class="bubble ai">Welcome! Try: “Where is ORD-1002?” or “Refund ORD-1002”.</div></div><div id="approval" class="approval hidden"><strong>Human review required</strong><p id="approvalText"></p><button id="yes">Approve refund</button><button id="no" class="secondary">Reject</button></div><form id="form"><input id="question" placeholder="Ask about ORD-1002..." maxlength="2000" required><button id="send">Send</button></form><button id="new" class="link">Start new case</button></section><aside class="panel"><h2>Agent execution trace</h2><div id="events" class="events">Agent events will appear here.</div><div class="hint">10 example orders are seeded from data/orders.json. Policy documents are seeded from data/policies.json. Visit /api/knowledge and /api/orders to inspect demo records. Refunds modify demo data only.</div></aside></main></div><script src="/static/app.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7fa">
+  <title>Support workspace</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#workspace">Skip to workspace</a>
+  <div class="shell">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="Support workspace home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M5 6.75A2.75 2.75 0 0 1 7.75 4h8.5A2.75 2.75 0 0 1 19 6.75v6.5A2.75 2.75 0 0 1 16.25 16H11l-4.5 3v-3.1A2.75 2.75 0 0 1 5 13.25v-6.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+            <path d="M8.5 8.5h7M8.5 11.5h4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="brand-copy">
+          <span class="brand-overline">CUSTOMER OPERATIONS</span>
+          <span class="brand-title">Support workspace</span>
+        </span>
+      </a>
+      <div class="topbar-context">
+        <span id="service-status-mark" class="context-mark status-checking" aria-hidden="true"></span>
+        <span id="service-status-label">Checking status</span>
+      </div>
+    </header>
+
+    <main id="workspace" class="workspace" aria-label="Customer support workspace" tabindex="-1">
+      <section class="workspace-section conversation-section" aria-labelledby="conversation-title">
+        <div class="section-heading">
+          <div>
+            <p class="section-overline">SUPPORT DESK</p>
+            <h2 id="conversation-title">Customer conversation</h2>
+            <p class="section-description">Ask about orders, policies, or refund requests.</p>
+          </div>
+        </div>
+        <div id="service-notice" class="service-notice hidden" role="status" aria-live="polite">
+          <strong id="service-notice-title"></strong>
+          <p id="service-notice-message"></p>
+        </div>
+        <div id="chat" class="chat" role="log" aria-live="polite" aria-relevant="additions text" aria-label="Conversation messages">
+          <div class="welcome-state">
+            <span class="welcome-mark" aria-hidden="true">?</span>
+            <div>
+              <strong>How can we help?</strong>
+              <p>Start with an order question, a policy question, or a refund request.</p>
+            </div>
+          </div>
+        </div>
+        <section id="approval" class="approval hidden" aria-labelledby="approval-title" aria-describedby="approval-intro">
+          <div class="approval-heading">
+            <div>
+              <p class="section-overline">REFUND REVIEW</p>
+              <h3 id="approval-title">Decision required</h3>
+            </div>
+            <span id="approval-state" class="approval-state">Pending</span>
+          </div>
+          <p id="approval-intro" class="approval-intro">Review the request details before recording a decision.</p>
+          <dl class="approval-details">
+            <div>
+              <dt>Order</dt>
+              <dd id="approval-order"></dd>
+            </div>
+            <div>
+              <dt>Refund amount</dt>
+              <dd id="approval-amount"></dd>
+            </div>
+            <div class="approval-reason-row">
+              <dt>Reason</dt>
+              <dd id="approval-reason"></dd>
+            </div>
+          </dl>
+          <p id="approval-status" class="approval-status" role="status" aria-live="polite"></p>
+          <div class="approval-actions">
+            <button id="yes" type="button">Approve refund</button>
+            <button id="no" type="button" class="secondary reject">Reject</button>
+          </div>
+        </section>
+        <div id="approval-outcome" class="approval-outcome hidden" role="status" aria-live="polite"></div>
+        <form id="form" class="composer" aria-busy="false">
+          <label class="visually-hidden" for="question">Message</label>
+          <input id="question" name="question" placeholder="Ask about an order or refund..." maxlength="2000" required autocomplete="off">
+          <button id="send" type="submit" disabled>Send</button>
+        </form>
+        <button id="new" class="link" type="button">Start new case</button>
+      </section>
+
+      <aside class="workspace-section activity-section" aria-labelledby="activity-title">
+        <div class="section-heading">
+          <div>
+            <p class="section-overline">CASE ACTIVITY</p>
+            <h2 id="activity-title">Agent activity</h2>
+          </div>
+        </div>
+        <div id="events" class="events" role="log" aria-live="polite" aria-relevant="additions text" aria-label="Case activity">
+          <p class="activity-empty">Activity will appear here when a case starts.</p>
+        </div>
+        <p class="hint">Example orders and policies are loaded from the project's demo data. Refund decisions update demo records only.</p>
+      </aside>
+    </main>
+  </div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

@@ -279,6 +279,9 @@ RIUS_CAPTURE_CONTENT=false
 
 # Input guardrail mode
 ENABLE_NEMO=true
+
+# Optional local UI preview when Bedrock/Pinecone policy indexing is unavailable
+ALLOW_DEGRADED_STARTUP=false
 ```
 
 ### Environment Variable Reference
@@ -300,6 +303,7 @@ ENABLE_NEMO=true
 | `RIUS_SERVICE_NAME` | No | `enterprise-multi-agent` | Rius service name |
 | `RIUS_CAPTURE_CONTENT` | No | `false` | Whether Rius captures request content |
 | `ENABLE_NEMO` | No | `true` | Enables NeMo input guardrail classification |
+| `ALLOW_DEGRADED_STARTUP` | No | `false` | Lets the web UI start when policy indexing fails; AI chat features still require Bedrock and Pinecone |
 
 The application exits if `DATABASE_URL` is missing. Pinecone and Bedrock must also be available because policy seeding occurs during startup.
 

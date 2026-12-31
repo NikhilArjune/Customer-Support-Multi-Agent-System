@@ -16,6 +16,7 @@ class Settings(BaseSettings):
     rius_service_name: str = 'enterprise-multi-agent'
     rius_capture_content: bool = False
     enable_nemo: bool = True
+    allow_degraded_startup: bool = False
     model_config = SettingsConfigDict(env_file='.env', extra='ignore')
 
     

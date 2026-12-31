@@ -22,12 +22,16 @@ app.mount('/static', StaticFiles(directory=BASE/'static'), name='static')
 templates = Jinja2Templates(directory=BASE/'templates')
 workflow = None
 _checkpoint_context = None
+knowledge_ready = False
+startup_degraded = False
 
 
 
 @app.on_event('startup')
 def startup():
-    global workflow, _checkpoint_context
+    global workflow, _checkpoint_context, knowledge_ready, startup_degraded
+    knowledge_ready = False
+    startup_degraded = False
     if not settings.database_url: raise RuntimeError('DATABASE_URL is required')
     init()
     if settings.rius_api_key:
@@ -37,9 +41,18 @@ def startup():
     checkpointer = _checkpoint_context.__enter__()
     checkpointer.setup()
     workflow = build(checkpointer)
-    # Fail startup loudly if Pinecone/Bedrock ingestion cannot initialize.
-    result = seed_policies(policies())
-    event('system', 'knowledge_seeded', result)
+    try:
+        result = seed_policies(policies())
+        knowledge_ready = True
+        event('system', 'knowledge_seeded', result)
+    except Exception as exc:
+        if not settings.allow_degraded_startup:
+            raise
+        startup_degraded = True
+        logging.getLogger(__name__).warning(
+            'Policy indexing failed (%s); continuing in UI preview mode. Chat features may fail until Bedrock is available.',
+            exc,
+        )
 
 
 
@@ -120,7 +133,11 @@ def events(thread_id: str):
 
 @app.get('/api/health')
 def health():
-    return {'ok':workflow is not None,'index':settings.pinecone_index,'semantic_memory_namespace':'customer-memory'}
+    return {'ok':workflow is not None,
+            'status':'preview' if startup_degraded else ('online' if workflow is not None else 'unavailable'),
+            'preview_mode':startup_degraded,
+            'knowledge_ready':knowledge_ready,
+            'index':settings.pinecone_index,'semantic_memory_namespace':'customer-memory'}
 
 @app.get('/api/knowledge')
 def knowledge():
